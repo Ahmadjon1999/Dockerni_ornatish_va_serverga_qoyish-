@@ -164,6 +164,6 @@ DB_PORT=5432
 - [ ] sudo apt install docker.io
 - [ ] sudo apt install docker-compose
 - [ ] git clone <link>
-- [ ] .env fayl yaratish
+- [ ] .env fayl yaratish - nano .env
 - [ ] docker-compose up --build
 - [ ] docker-compose exec web python manage.py migrate
