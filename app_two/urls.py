@@ -25,5 +25,5 @@ urlpatterns = [
     path("like/<int:pk>/", views.LikeView.as_view()),
 ]
 
-
+# 404eba60444dcce3bfddc123f819b95831828a90
 

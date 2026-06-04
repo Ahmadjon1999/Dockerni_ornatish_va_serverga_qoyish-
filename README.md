@@ -73,3 +73,97 @@ ALLOWED_HOSTS=127.0.0.1,localhost
 | search | /post_search/?search=fantasy | Title, content, category bo'yicha |
 | category | /post_search/?category=fiction | Category nomi bo'yicha |
 | ordering | /post_search/?ordering=create_at | Sana bo'yicha tartiblash |
+
+
+# DOCKER - LOYIHANI ISHGA TUSHIRISH
+
+## 1. O'rnatishlar
+- [ ] Docker Desktop o'rnatish (docker.com)
+- [ ] WSL yangilash: wsl --update --web-download
+
+## 2. Kutubxonalar
+- [ ] pip install gunicorn
+- [ ] pip install psycopg2-binary
+- [ ] pip freeze > requirements.txt
+
+## 3. Loyiha papkasida fayllar yaratish
+
+### Dockerfile
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+
+# Local uchun:
+# CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+
+# Production uchun:
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]
+
+
+### .dockerignore
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+media/*
+!media/.gitkeep
+
+
+### docker-compose.yml
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: mydb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mypassword
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+
+
+### .env
+SECRET_KEY=your-secret-key
+DEBUG=False
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+DB_NAME=mydb
+DB_USER=postgres
+DB_PASSWORD=mypassword
+DB_HOST=db
+DB_PORT=5432
+
+
+## 4. Ishga tushirish
+- [ ] docker-compose up --build
+- [ ] docker-compose exec web python manage.py migrate
+
+## 5. Ubuntu serverda
+- [ ] sudo apt install docker.io
+- [ ] sudo apt install docker-compose
+- [ ] git clone <link>
+- [ ] .env fayl yaratish
+- [ ] docker-compose up --build
+- [ ] docker-compose exec web python manage.py migrate
